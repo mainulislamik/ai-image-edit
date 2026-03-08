@@ -1,0 +1,28 @@
+# Node / Next.js
+node_modules/
+.next/
+frontend/node_modules/
+frontend/.next/
+
+# Python / Django
+.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+db.sqlite3
+media/
+static/
+
+# Logs and temps
+*.log
+*.tmp
+*.cache
+
+# Docker artifacts
+*.env
+Dockerfile*
+docker-compose.override.yml
+
+# OS files
+.DS_Store
+Thumbs.db

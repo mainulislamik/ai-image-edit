@@ -1,0 +1,11 @@
+django
+djangorestframework
+pillow
+celery
+redis
+pydantic
+accelerate
+safetensors
+diffusers
+transformers
+django-cors-headers

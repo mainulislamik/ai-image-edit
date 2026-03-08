@@ -1,0 +1,97 @@
+AI Photo Editor (Next.js + Django + GPU)
+
+1) Hardware Requirements
+- GPU: NVIDIA RTX 3060 (12GB) minimum; 24GB VRAM recommended for faster training
+- CPU: 4+ cores recommended
+- RAM: 16GB minimum; 32GB recommended
+- Disk: 20–40GB free (datasets, checkpoints, npm/pip caches)
+- OS: Windows 10/11 64-bit
+- Drivers: Latest NVIDIA GPU driver with CUDA support
+
+2) Software Requirements
+- Python 3.10 or 3.11
+- Node.js 18+ and npm
+- Git (optional but recommended)
+- Redis 7 (run via Docker on Windows, or a Windows-compatible Redis)
+- Docker Desktop (recommended to run Redis easily)
+- CUDA toolkit/runtime compatible with your PyTorch build (GPU usage)
+
+3) First-Time Setup (Development)
+Step A — Create a Python virtual environment
+- Open PowerShell in d:\AI IMAGE EDIT
+- Create venv:
+  py -3.10 -m venv .venv
+- Activate:
+  .\.venv\Scripts\activate
+
+Step B — Install Python dependencies (API, training, inference)
+- Base libraries:
+  pip install django djangorestframework celery redis pillow pydantic accelerate safetensors diffusers transformers
+- PyTorch (GPU): Install from the official PyTorch site matching your CUDA version.
+  Example (adjust if needed):
+  pip install --index-url https://download.pytorch.org/whl/cu121 torch torchvision torchaudio
+- If you have no GPU, you can install the CPU build:
+  pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision torchaudio
+
+Step C — Install Node.js dependencies (Frontend)
+- If a Next.js app exists in a frontend directory:
+  cd frontend
+  npm install
+
+Step D — Run Redis (required for Celery task queue)
+- With Docker Desktop:
+  docker run --name redis -p 6379:6379 -d redis:7
+- Or use a Windows-compatible Redis service if preferred.
+
+4) Running the Services (Typical Dev Flow)
+- Django API (from project backend folder):
+  .\.venv\Scripts\activate
+  python manage.py migrate
+  python manage.py runserver 8000
+- Celery worker (for training/inference jobs):
+  .\.venv\Scripts\activate
+  celery -A backend worker -l info
+- Next.js frontend (from frontend folder):
+  npm run dev
+- Access the UI:
+  http://localhost:3000
+- API base URL (default):
+  http://localhost:8000
+
+5) Data Layout for Training
+- d:\AI IMAGE EDIT\data\train\triples.csv
+- d:\AI IMAGE EDIT\data\train\images\source\...
+- d:\AI IMAGE EDIT\data\train\images\target\...
+- CSV columns: id, instruction, source_path, target_path, split (train|val)
+- Images: PNG/WebP, sRGB, longest side up to ~768px for faster training
+
+6) Using the System
+- Add dataset items (raw image + instruction + final edited image) via the UI or API.
+- Start a training job (LoRA fine-tuning) from the UI or API.
+- After training completes, run inference:
+  Provide raw image + instruction → system returns edited image.
+
+7) Performance Tips
+- If GPU VRAM is limited, reduce image size (e.g., 512×512) and batch size.
+- Use LoRA fine-tuning to keep memory low and speed high.
+- CPU-only is possible but will be slow (long training and inference times).
+- Close other GPU apps to free VRAM before training.
+
+8) Troubleshooting
+- PyTorch CUDA errors: Ensure the installed torch build matches your GPU driver/CUDA version. Reinstall with the proper index URL from the PyTorch site.
+- Redis connection errors: Confirm Redis is running on port 6379. If using Docker, check container status.
+- Dependency issues: Update pip (python -m pip install --upgrade pip) and retry installs.
+- Permission errors on Windows: Run PowerShell as Administrator if needed, or change folder permissions.
+
+9) Optional Directory Structure (recommended)
+- d:\AI IMAGE EDIT\
+  - backend\   (Django + API + Celery config)
+  - frontend\  (Next.js UI)
+  - data\      (datasets)
+  - models\    (LoRA checkpoints)
+  - logs\      (training/inference logs)
+
+10) Next Steps
+- After the backend and frontend are scaffolded, the above commands will run as-is.
+- We will wire InstructPix2Pix/Stable Diffusion img2img with LoRA training for edits.
+- You can start with small datasets and grow as needed.
